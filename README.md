@@ -1,3 +1,12 @@
+<p align="center">
+  <img src="assets/icon.png" alt="DittoMock Logo" width="140" />
+</p>
+
+<h1 align="center">DittoMock CLI & AI Agent Skill</h1>
+
+<p align="center">
+  <strong>Parser OpenAPI/Swagger, validador de contratos y generador de mocks sin dependencias externas</strong>
+</p>
 # DittoMock CLI & AI Agent Skill
 
 Versión ligera, sin dependencias externas (solo librería estándar de Python 3.10+), del motor de **DittoMock**. Permite parsear especificaciones OpenAPI 3.x / Swagger 2.0, validar payloads JSON con contratos **clave → tipo** (`?` para campos opcionales), generar mocks realistas (incluyendo JWT HS256) y levantar un servidor HTTP local temporal.
