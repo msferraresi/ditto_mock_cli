@@ -5,83 +5,91 @@
 <h1 align="center">DittoMock CLI & AI Agent Skill</h1>
 
 <p align="center">
-  <strong>Parser OpenAPI/Swagger, validador de contratos y generador de mocks sin dependencias externas</strong>
+  <strong>Zero-dependency OpenAPI/Swagger parser, contract validator, and mock generator</strong>
 </p>
-# DittoMock CLI & AI Agent Skill
 
-Versión ligera, sin dependencias externas (solo librería estándar de Python 3.10+), del motor de **DittoMock**. Permite parsear especificaciones OpenAPI 3.x / Swagger 2.0, validar payloads JSON con contratos **clave → tipo** (`?` para campos opcionales), generar mocks realistas (incluyendo JWT HS256) y levantar un servidor HTTP local temporal.
+<p align="center">
+  <a href="README.md">🇺🇸 English</a> • <a href="README.es.md">🇪🇸 Español</a>
+</p>
 
-> 💡 **¿Buscas la aplicación de escritorio con panel web, SQLite y `pystray`?**  
-> Revisa la versión completa en [DittoMock Desktop](https://github.com/msferraresi/ditto_mock).
+Lightweight, zero-dependency version (Python 3.10+ standard library only) of the **DittoMock** engine. It parses OpenAPI 3.x / Swagger 2.0 specifications, validates JSON payloads against **key → type** contracts (`?` for optional fields), generates realistic mocks (including HS256 JWTs), and spins up a temporary local HTTP server.
 
----
-
-## ✨ Características
-
-* **Cero dependencias externas:** Funciona únicamente con la librería estándar de Python 3.10+.
-* **Parser OpenAPI 3.x & Swagger 2.0:** Convierte URLs o archivos JSON locales en contratos limpios (`body_schema`).
-* **Validación de esquemas clave → tipo:** Usa el sufijo `?` para marcar campos opcionales.
-  * **Tipos soportados:** `string`, `integer`, `int`, `long`, `number`, `float`, `double`, `boolean`, `date`, `datetime`, `uuid`, `jwt`, `token`.
-* **Generación de mocks realistas:** Incluye tokens JWT HS256 de 3 partes, UUIDs v4, fechas ISO y *echo* de valores de entrada.
-* **Servidor HTTP local (`serve`):** Levanta un mock efímero en el puerto que elijas usando `ThreadingHTTPServer` con soporte de override por header (`X-Ditto-Scenario: <status_code>`).
+> 💡 **Looking for the desktop app with web dashboard, SQLite, and `pystray`?**  
+> Check out the full version at [DittoMock Desktop](https://github.com/msferraresi/ditto_mock).
 
 ---
 
-## 📂 Estructura del Proyecto
+## ✨ Features
+
+* **Zero external dependencies:** Runs solely on the Python 3.10+ standard library.
+* **OpenAPI 3.x & Swagger 2.0 Parser:** Converts URLs or local JSON files into clean contracts (`body_schema`).
+* **Key → Type Schema Validation:** Uses the `?` suffix to mark optional fields.
+  * **Supported types:** `string`, `integer`, `int`, `long`, `number`, `float`, `double`, `boolean`, `date`, `datetime`, `uuid`, `jwt`, `token`.
+* **Realistic Mock Generation:** Includes 3-part HS256 JWT tokens, UUID v4, ISO dates, and input value *echo*.
+* **Local HTTP Server (`serve`):** Spins up an ephemeral mock server on the port of your choice using `ThreadingHTTPServer` with header-based scenario overrides (`X-Ditto-Scenario: <status_code>`).
+
+---
+
+## 📂 Project Structure
 
 ```text
 ditto_mock_cli/
-├── SKILL.md                  # Instrucciones para agentes de IA (Capafy, Cursor, Claude, etc.)
-├── README.md                 # Documentación para uso humano
-├── .gitignore                # Ignora cachés y archivos *.json de prueba
+├── SKILL.md                  # Instructions for AI agents (Capafy, Cursor, Claude, etc.)
+├── README.md                 # Documentation (English)
+├── README.es.md              # Documentation (Spanish)
+├── .gitignore                # Ignores caches and test *.json files
 ├── scripts/
-│   ├── dittomock_cli.py      # CLI principal (parse-spec, validate-payload, generate-mock, serve)
-│   └── requirements.txt      # Sin dependencias externas
+│   ├── dittomock_cli.py      # Main CLI (parse-spec, validate-payload, generate-mock, serve)
+│   └── requirements.txt      # Zero external dependencies
 └── src/
     ├── __init__.py
-    ├── importer.py           # Parser OpenAPI 3.x / Swagger 2.0 (sin SQLAlchemy)
-    ├── matcher.py            # Validador recursivo de body_schema (sin SQLAlchemy)
-    └── dispatcher.py         # Generador de respuestas dinámicas y JWT (sin FastAPI)
+    ├── importer.py           # OpenAPI 3.x / Swagger 2.0 parser (no SQLAlchemy)
+    ├── matcher.py            # Recursive body_schema validator (no SQLAlchemy)
+    └── dispatcher.py         # Dynamic response and JWT generator (no FastAPI)
 ```
 
 ---
 
-## 🚀 Comandos principales
+## 🚀 Main Commands
 
-### 1. Parsear OpenAPI / Swagger
-Desde una URL:
+### 1. Parse OpenAPI / Swagger
+From a URL:
 ```bash
 python scripts/dittomock_cli.py parse-spec --url "https://petstore.swagger.io/v2/swagger.json" --output contracts.json
 ```
 
-O desde un archivo local:
+Or from a local file:
 ```bash
 python scripts/dittomock_cli.py parse-spec --input swagger.json --output contracts.json
 ```
 
-### 2. Validar un payload JSON
-Devuelve `{"valid": true, "error": null}` (exit code `0`) o `{"valid": false, "error": "..."}` (exit code `1`).
+### 2. Validate a JSON payload
+Returns `{"valid": true, "error": null}` (exit code `0`) or `{"valid": false, "error": "..."}` (exit code `1`).
 ```bash
 python scripts/dittomock_cli.py validate-payload \
   --schema '{"id":"long","email":"string","phone":"string?"}' \
   --payload '{"id":42,"email":"user@example.com"}'
 ```
 
-### 3. Generar una respuesta mock (con JWT y echo)
+### 3. Generate a mock response (with JWT and echo)
 ```bash
 python scripts/dittomock_cli.py generate-mock \
   --schema '{"access_token":"jwt","user_id":"uuid","usuario":"string","fecha":"date"}' \
   --incoming '{"usuario":"jdoe"}'
 ```
 
-### 4. Levantar servidor HTTP local
+### 4. Start a local HTTP server
 ```bash
 python scripts/dittomock_cli.py serve --contracts contracts.json --port 8081
 ```
-Puedes forzar un escenario específico enviando el header `X-Ditto-Scenario: <status_code>` (ej. `400`, `404`).
+You can force a specific scenario by sending the `X-Ditto-Scenario: <status_code>` header (e.g., `400`, `404`).
 
 ---
 
-## 🤖 Uso como Skill para Agentes de IA
+## 🤖 AI Agent Skill
 
-Este repositorio incluye `SKILL.md` en la raíz con las instrucciones y convenciones para que cualquier agente compatible pueda invocar el CLI directamente.
+This repository includes `SKILL.md` in the root directory with instructions and conventions so any compatible agent can invoke the CLI directly.
+
+**DittoMock** is also available as a packaged, ready-to-use AI Agent Skill on:
+* **Agensi Marketplace:** [DittoMock: OpenAPI Parser, Validator & Mock Server](https://www.agensi.io/skills/dittomock-openapi-parser-validator-mock-server) — compatible with Claude Code, Cursor, VS Code Copilot, Codex CLI, and other `SKILL.md` / MCP agents.
+<!-- * **Capafy:** Coming soon (pending verification) -->
